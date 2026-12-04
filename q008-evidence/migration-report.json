@@ -1,0 +1,1285 @@
+{
+  "schema": "q008-image-migration-report/1",
+  "generatedAt": "2026-12-04T12:51:27.699Z",
+  "scenario": "限定镜像许可迁移（合成摘要）",
+  "site": "regional-lab",
+  "timeBase": "2026-12-04T01:00:00Z 起的分钟刻度（at(tick)）",
+  "digests": {
+    "OLD": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "NEW": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "publicInput": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "controlledInput": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "oldArtifact": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "newArtifact": "2222222222222222222222222222222222222222222222222222222222222222"
+  },
+  "actors": {
+    "equivalenceApprover": "review-next",
+    "retirement": "keeper",
+    "reissue": "desk",
+    "stop": "review",
+    "observer": "observer",
+    "cleanupLive": "keeper",
+    "cleanupRiskAndNew": "keeper-next",
+    "closeAndResultReview": "review"
+  },
+  "checks": [
+    {
+      "id": "roster-images",
+      "name": "名册同时登记旧、新合成镜像",
+      "ok": true,
+      "detail": {
+        "hosts": [
+          {
+            "id": "small",
+            "images": [
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+            ]
+          },
+          {
+            "id": "large",
+            "images": [
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+            ]
+          },
+          {
+            "id": "public",
+            "images": [
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "plans-pin-old-image",
+      "name": "两个方案都只认提交时写下的 OLD 摘要",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "credentials-issued",
+      "name": "四个旧画像凭据已签发",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "equivalence-approved",
+      "name": "独立复核人登记等价批准",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "reissue-new-credential",
+      "name": "等价范围内预约取得 NEW 画像新凭据",
+      "ok": true,
+      "detail": {
+        "newProof": "cd266b5941058b0bda2a2f3d228b73ee97666bc3ffdf9f9049f6afa84da379f6",
+        "oldProof": "3da475dc02953731dc194986a8d899a56aefceee64ac6aacdc17fdc170eff52f",
+        "sameInputs": true
+      }
+    },
+    {
+      "id": "reissue-proof-differs",
+      "name": "新凭据摘要与旧凭据不同，输入与隔离画像其余字段一致",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "old-credential-superseded",
+      "name": "原凭据标记替代并指向新凭据，容量随之释放",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "deny-ctl-equivalence",
+      "name": "受控输入条件未获等价证明时拒绝改发",
+      "ok": true,
+      "detail": {
+        "expected": "equivalence_missing",
+        "actual": "equivalence_missing"
+      }
+    },
+    {
+      "id": "ctl-request-still-waiting",
+      "name": "无依据请求的旧凭据仍为 reserved，未被改写",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "retirement-recorded",
+      "name": "旧镜像淘汰已登记并给出影响范围",
+      "ok": true,
+      "detail": {
+        "started": [
+          "old-live",
+          "old-risk"
+        ],
+        "waiting": [
+          "old-wait-ctl"
+        ],
+        "superseded": [
+          "old-wait-eq"
+        ]
+      }
+    },
+    {
+      "id": "retirement-scope",
+      "name": "淘汰时点：两个已启动旧工作区继续，受控待启用请求仍在等待，已改发凭据不计入",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "deny-new-old-reservation",
+      "name": "淘汰后不得再用 OLD 方案新建预约",
+      "ok": true,
+      "detail": {
+        "expected": "image_retired",
+        "actual": "image_retired"
+      }
+    },
+    {
+      "id": "risk-exit-clean-after-stop",
+      "name": "停止后的退出观察不要求产物且裁决无差异",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "risk-stopped-settled",
+      "name": "old-risk 以 stopped 结算、无产物释放、退出证据可核",
+      "ok": true,
+      "detail": {
+        "exitEvidence": "3da267aca24270d9a0f78d49751eb29f2ee2bab076f1134b4a81713498d7e1ea"
+      }
+    },
+    {
+      "id": "live-exit-accepted",
+      "name": "old-live 连续三号退出并附原画像声明的 summary 产物",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "live-complete-on-old-profile",
+      "name": "old-live 以 complete 结算且产物仍是旧组摘要",
+      "ok": true,
+      "detail": {
+        "exitEvidence": "ba370e27148a01e1199a5fb165b169065997e8ccef771c04765f144000a65255",
+        "artifacts": [
+          {
+            "bytes": 160,
+            "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "id": "summary"
+          }
+        ]
+      }
+    },
+    {
+      "id": "new-pub-started",
+      "name": "新凭据凭 NEW 画像证明启用",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "new-pub-own-stream",
+      "name": "新镜像组拥有从 1 连续的自有观察与退出",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "deny-borrow-old-live-exit",
+      "name": "不得套用 old-live 的旧退出证据清理新组",
+      "ok": true,
+      "detail": {
+        "expected": "cleanup_exit",
+        "actual": "cleanup_exit"
+      }
+    },
+    {
+      "id": "deny-borrow-old-risk-exit",
+      "name": "不得套用 old-risk 的旧退出证据清理新组",
+      "ok": true,
+      "detail": {
+        "expected": "cleanup_exit",
+        "actual": "cleanup_exit"
+      }
+    },
+    {
+      "id": "new-pub-settled-own-evidence",
+      "name": "新组以自有退出证据 complete 结算，证据不同于两个旧组",
+      "ok": true,
+      "detail": {
+        "exitEvidence": "4f504d42ca6b23698873e8c9618b7f9b05fc86182434f5095ea4d7f73ec55f91",
+        "artifacts": [
+          {
+            "bytes": 176,
+            "digest": "2222222222222222222222222222222222222222222222222222222222222222",
+            "id": "summary"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deny-borrow-old-manifest",
+      "name": "不得用旧组产物清单摘要取得新组结果许可",
+      "ok": true,
+      "detail": {
+        "expected": "result_manifest",
+        "actual": "result_manifest"
+      }
+    },
+    {
+      "id": "new-result-own-handle",
+      "name": "新组结果按本组结算清单取得可用许可且只含 NEW_ART",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "deny-stale-ctl-start",
+      "name": "淘汰后旧受控凭据到窗口也不能以 OLD 启用",
+      "ok": true,
+      "detail": {
+        "expected": "image_retired",
+        "actual": "image_retired"
+      }
+    },
+    {
+      "id": "ctl-awaits-new-approval",
+      "name": "无等价依据请求保持 reserved，等待按 NEW 重新 propose+decide",
+      "ok": true,
+      "detail": {
+        "status": "reserved",
+        "proof": "6716b8001561dfda16cbf2a266cd93dbc2624e8b80bcd00aa76ecdae51b2e5eb"
+      }
+    },
+    {
+      "id": "migration-view",
+      "name": "迁移视图完整列示等价批准、淘汰与改发凭据",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "host-large-occupancy",
+      "name": "large 上仅剩等待新审批的 old-wait-ctl 预留行，无在跑占用",
+      "ok": true,
+      "detail": {
+        "totals": {
+          "cores": 0,
+          "memory": 0,
+          "scratch": 0
+        },
+        "rows": [
+          {
+            "id": "old-wait-ctl",
+            "project": "studio",
+            "status": "reserved",
+            "start": 1796349000000,
+            "end": 1796349900000
+          }
+        ]
+      }
+    },
+    {
+      "id": "host-small-drained",
+      "name": "small 上 old-live 已结算，容量退还",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "cleanup-queue-empty",
+      "name": "所有已启动工作区均已清理并结算",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "audit-verified",
+      "name": "流水重放与物化状态一致",
+      "ok": true,
+      "detail": {
+        "through": 31,
+        "head": "f106eee268a12772a6f80462400ae670773cfb9c1f43b017d1c7ce293e22a922"
+      }
+    },
+    {
+      "id": "invariants-consistent",
+      "name": "跨域引用不变量全部通过",
+      "ok": true,
+      "detail": {
+        "runs": 5,
+        "cases": 0,
+        "issues": []
+      }
+    }
+  ],
+  "probes": [
+    {
+      "id": "deny-ctl-equivalence",
+      "name": "受控输入条件未获等价证明时拒绝改发",
+      "request": "probe-reissue-ctl",
+      "actor": "desk",
+      "at": "2026-12-04T01:12:00.000Z",
+      "expected": "equivalence_missing",
+      "actual": "equivalence_missing",
+      "message": "工作区条件尚无等价依据：input:vault,result_class",
+      "ok": true
+    },
+    {
+      "id": "deny-new-old-reservation",
+      "name": "淘汰后不得再用 OLD 方案新建预约",
+      "request": "probe-book-old",
+      "actor": "desk",
+      "at": "2026-12-04T01:21:00.000Z",
+      "expected": "image_retired",
+      "actual": "image_retired",
+      "message": "旧镜像已停止接收新任务",
+      "ok": true
+    },
+    {
+      "id": "deny-borrow-old-live-exit",
+      "name": "不得套用 old-live 的旧退出证据清理新组",
+      "request": "probe-cross-live",
+      "actor": "keeper",
+      "at": "2026-12-04T01:37:00.000Z",
+      "expected": "cleanup_exit",
+      "actual": "cleanup_exit",
+      "message": "退出证据已变更或不匹配",
+      "ok": true
+    },
+    {
+      "id": "deny-borrow-old-risk-exit",
+      "name": "不得套用 old-risk 的旧退出证据清理新组",
+      "request": "probe-cross-risk",
+      "actor": "keeper",
+      "at": "2026-12-04T01:37:00.000Z",
+      "expected": "cleanup_exit",
+      "actual": "cleanup_exit",
+      "message": "退出证据已变更或不匹配",
+      "ok": true
+    },
+    {
+      "id": "deny-borrow-old-manifest",
+      "name": "不得用旧组产物清单摘要取得新组结果许可",
+      "request": "probe-borrow-manifest",
+      "actor": "review",
+      "at": "2026-12-04T01:39:00.000Z",
+      "expected": "result_manifest",
+      "actual": "result_manifest",
+      "message": "摘要未绑定已结算结果",
+      "ok": true
+    },
+    {
+      "id": "deny-stale-ctl-start",
+      "name": "淘汰后旧受控凭据到窗口也不能以 OLD 启用",
+      "request": "probe-start-wait-ctl",
+      "actor": "desk",
+      "at": "2026-12-04T01:50:00.000Z",
+      "expected": "image_retired",
+      "actual": "image_retired",
+      "message": "旧镜像已停止接收新任务",
+      "ok": true
+    }
+  ],
+  "events": [
+    {
+      "position": 1,
+      "request": "q008-init",
+      "actor": "auditor",
+      "kind": "init",
+      "at": "2026-12-04T01:00:00.000Z",
+      "result": {
+        "status": "initialized",
+        "site": "regional-lab"
+      }
+    },
+    {
+      "position": 2,
+      "request": "pub-plan",
+      "actor": "designer",
+      "kind": "propose",
+      "at": "2026-12-04T01:01:00.000Z",
+      "result": {
+        "id": "pub-plan",
+        "fingerprint": "4c224f51e29cca73fbefdfbcca5c978429121145eff176812d8013cac8d7e8b4",
+        "status": "proposed"
+      }
+    },
+    {
+      "position": 3,
+      "request": "approve-pub-plan",
+      "actor": "review",
+      "kind": "decide",
+      "at": "2026-12-04T01:02:00.000Z",
+      "result": {
+        "id": "pub-plan",
+        "status": "approve",
+        "until": 1796358000000
+      }
+    },
+    {
+      "position": 4,
+      "request": "ctl-plan",
+      "actor": "designer",
+      "kind": "propose",
+      "at": "2026-12-04T01:03:00.000Z",
+      "result": {
+        "id": "ctl-plan",
+        "fingerprint": "7cb80b532f52e6439a4c5b63e42447f299cde7cfc92a84372da74b8706182e64",
+        "status": "proposed"
+      }
+    },
+    {
+      "position": 5,
+      "request": "approve-ctl-plan",
+      "actor": "review",
+      "kind": "decide",
+      "at": "2026-12-04T01:04:00.000Z",
+      "result": {
+        "id": "ctl-plan",
+        "status": "approve",
+        "until": 1796358000000
+      }
+    },
+    {
+      "position": 6,
+      "request": "old-live",
+      "actor": "desk",
+      "kind": "reserve",
+      "at": "2026-12-04T01:05:00.000Z",
+      "result": {
+        "id": "old-live",
+        "start": 1796346360000,
+        "end": 1796347260000,
+        "profile": {
+          "version": 1,
+          "run": "old-live",
+          "plan": "pub-plan",
+          "image": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "host": "small",
+          "network": "none",
+          "privileges": "restricted",
+          "scratch": "ephemeral",
+          "resources": {
+            "cores": 2,
+            "memory": 512,
+            "scratch": 1024
+          },
+          "inputs": [
+            {
+              "id": "local",
+              "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "readOnly": true
+            }
+          ],
+          "output": [
+            "summary"
+          ],
+          "resultClass": "summary"
+        },
+        "proof": "fe274ef67f4f40f9c3c987ce5b54241335319d7d8175cd9b1b291ebaced46059"
+      }
+    },
+    {
+      "position": 7,
+      "request": "old-risk",
+      "actor": "desk",
+      "kind": "reserve",
+      "at": "2026-12-04T01:05:00.000Z",
+      "result": {
+        "id": "old-risk",
+        "start": 1796346480000,
+        "end": 1796347380000,
+        "profile": {
+          "version": 1,
+          "run": "old-risk",
+          "plan": "ctl-plan",
+          "image": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "host": "large",
+          "network": "none",
+          "privileges": "restricted",
+          "scratch": "ephemeral",
+          "resources": {
+            "cores": 2,
+            "memory": 512,
+            "scratch": 1024
+          },
+          "inputs": [
+            {
+              "id": "vault",
+              "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "readOnly": true
+            }
+          ],
+          "output": [
+            "sealed"
+          ],
+          "resultClass": "sealed"
+        },
+        "proof": "71e2469245742d5e8014101f5ff80d39add483f256274ca2e54927d9fba123eb"
+      }
+    },
+    {
+      "position": 8,
+      "request": "start-old-live",
+      "actor": "desk",
+      "kind": "start",
+      "at": "2026-12-04T01:06:00.000Z",
+      "result": {
+        "id": "old-live",
+        "status": "running",
+        "proof": "fe274ef67f4f40f9c3c987ce5b54241335319d7d8175cd9b1b291ebaced46059"
+      }
+    },
+    {
+      "position": 9,
+      "request": "start-old-risk",
+      "actor": "desk",
+      "kind": "start",
+      "at": "2026-12-04T01:08:00.000Z",
+      "result": {
+        "id": "old-risk",
+        "status": "running",
+        "proof": "71e2469245742d5e8014101f5ff80d39add483f256274ca2e54927d9fba123eb"
+      }
+    },
+    {
+      "position": 10,
+      "request": "old-wait-eq",
+      "actor": "desk",
+      "kind": "reserve",
+      "at": "2026-12-04T01:09:00.000Z",
+      "result": {
+        "id": "old-wait-eq",
+        "start": 1796347800000,
+        "end": 1796348700000,
+        "profile": {
+          "version": 1,
+          "run": "old-wait-eq",
+          "plan": "pub-plan",
+          "image": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "host": "large",
+          "network": "none",
+          "privileges": "restricted",
+          "scratch": "ephemeral",
+          "resources": {
+            "cores": 2,
+            "memory": 512,
+            "scratch": 1024
+          },
+          "inputs": [
+            {
+              "id": "local",
+              "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "readOnly": true
+            }
+          ],
+          "output": [
+            "summary"
+          ],
+          "resultClass": "summary"
+        },
+        "proof": "3da475dc02953731dc194986a8d899a56aefceee64ac6aacdc17fdc170eff52f"
+      }
+    },
+    {
+      "position": 11,
+      "request": "old-wait-ctl",
+      "actor": "desk",
+      "kind": "reserve",
+      "at": "2026-12-04T01:09:00.000Z",
+      "result": {
+        "id": "old-wait-ctl",
+        "start": 1796349000000,
+        "end": 1796349900000,
+        "profile": {
+          "version": 1,
+          "run": "old-wait-ctl",
+          "plan": "ctl-plan",
+          "image": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "host": "large",
+          "network": "none",
+          "privileges": "restricted",
+          "scratch": "ephemeral",
+          "resources": {
+            "cores": 2,
+            "memory": 512,
+            "scratch": 1024
+          },
+          "inputs": [
+            {
+              "id": "vault",
+              "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "readOnly": true
+            }
+          ],
+          "output": [
+            "sealed"
+          ],
+          "resultClass": "sealed"
+        },
+        "proof": "6716b8001561dfda16cbf2a266cd93dbc2624e8b80bcd00aa76ecdae51b2e5eb"
+      }
+    },
+    {
+      "position": 12,
+      "request": "obs-old-live-1",
+      "actor": "observer",
+      "kind": "observe",
+      "at": "2026-12-04T01:10:00.000Z",
+      "result": {
+        "run": "old-live",
+        "status": "applied",
+        "through": 1,
+        "added": [
+          {
+            "sequence": 1,
+            "reasons": [],
+            "missing": [],
+            "unexpected": []
+          }
+        ]
+      }
+    },
+    {
+      "position": 13,
+      "request": "obs-old-risk-1",
+      "actor": "observer",
+      "kind": "observe",
+      "at": "2026-12-04T01:10:00.000Z",
+      "result": {
+        "run": "old-risk",
+        "status": "applied",
+        "through": 1,
+        "added": [
+          {
+            "sequence": 1,
+            "reasons": [],
+            "missing": [],
+            "unexpected": []
+          }
+        ]
+      }
+    },
+    {
+      "position": 14,
+      "request": "eq-pub",
+      "actor": "review-next",
+      "kind": "image-equivalence",
+      "at": "2026-12-04T01:11:00.000Z",
+      "result": {
+        "id": "eq-pub",
+        "status": "approved",
+        "oldImage": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "newImage": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "projects": [
+          "studio"
+        ],
+        "conditions": {
+          "inputs": [
+            {
+              "id": "local",
+              "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "class": "public"
+            }
+          ],
+          "hostClasses": [
+            "controlled"
+          ],
+          "erasable": true,
+          "resultClasses": [
+            "summary"
+          ]
+        },
+        "until": 1796358000000,
+        "by": "review-next",
+        "at": 1796346660000
+      }
+    },
+    {
+      "position": 15,
+      "request": "new-pub",
+      "actor": "desk",
+      "kind": "reissue-image",
+      "at": "2026-12-04T01:12:00.000Z",
+      "result": {
+        "id": "new-pub",
+        "status": "reissued",
+        "from": "old-wait-eq",
+        "equivalence": "eq-pub",
+        "inheritedPlan": "pub-plan",
+        "image": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "start": 1796347800000,
+        "end": 1796348700000,
+        "profile": {
+          "version": 1,
+          "run": "new-pub",
+          "plan": "pub-plan",
+          "image": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "host": "large",
+          "network": "none",
+          "privileges": "restricted",
+          "scratch": "ephemeral",
+          "resources": {
+            "cores": 2,
+            "memory": 512,
+            "scratch": 1024
+          },
+          "inputs": [
+            {
+              "id": "local",
+              "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "readOnly": true
+            }
+          ],
+          "output": [
+            "summary"
+          ],
+          "resultClass": "summary"
+        },
+        "proof": "cd266b5941058b0bda2a2f3d228b73ee97666bc3ffdf9f9049f6afa84da379f6"
+      }
+    },
+    {
+      "position": 16,
+      "request": "retire-old",
+      "actor": "keeper",
+      "kind": "retire-image",
+      "at": "2026-12-04T01:13:00.000Z",
+      "result": {
+        "image": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": "retired",
+        "replacement": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "at": 1796346780000,
+        "by": "keeper",
+        "reason": "维护员淘汰旧镜像版本；仅 eq-pub 列明条件内由新镜像承接",
+        "affected": {
+          "started": [
+            "old-live",
+            "old-risk"
+          ],
+          "waiting": [
+            "old-wait-ctl"
+          ],
+          "superseded": [
+            "old-wait-eq"
+          ]
+        }
+      }
+    },
+    {
+      "position": 17,
+      "request": "stop-old-risk",
+      "actor": "review",
+      "kind": "stop-run",
+      "at": "2026-12-04T01:14:00.000Z",
+      "result": {
+        "run": "old-risk",
+        "status": "stop_requested",
+        "at": 1796346840000,
+        "scope": "run"
+      }
+    },
+    {
+      "position": 18,
+      "request": "obs-old-risk-2",
+      "actor": "observer",
+      "kind": "observe",
+      "at": "2026-12-04T01:15:00.000Z",
+      "result": {
+        "run": "old-risk",
+        "status": "applied",
+        "through": 2,
+        "added": [
+          {
+            "sequence": 2,
+            "reasons": [],
+            "missing": [],
+            "unexpected": []
+          }
+        ]
+      }
+    },
+    {
+      "position": 19,
+      "request": "obs-old-live-2",
+      "actor": "observer",
+      "kind": "observe",
+      "at": "2026-12-04T01:15:00.000Z",
+      "result": {
+        "run": "old-live",
+        "status": "applied",
+        "through": 2,
+        "added": [
+          {
+            "sequence": 2,
+            "reasons": [],
+            "missing": [],
+            "unexpected": []
+          }
+        ]
+      }
+    },
+    {
+      "position": 20,
+      "request": "clean-old-risk",
+      "actor": "keeper-next",
+      "kind": "cleanup",
+      "at": "2026-12-04T01:16:00.000Z",
+      "result": {
+        "run": "old-risk",
+        "status": "cleaned",
+        "exit": "3da267aca24270d9a0f78d49751eb29f2ee2bab076f1134b4a81713498d7e1ea"
+      }
+    },
+    {
+      "position": 21,
+      "request": "close-old-risk",
+      "actor": "review",
+      "kind": "close",
+      "at": "2026-12-04T01:17:00.000Z",
+      "result": {
+        "run": "old-risk",
+        "status": "stopped",
+        "artifacts": []
+      }
+    },
+    {
+      "position": 22,
+      "request": "obs-old-live-3",
+      "actor": "observer",
+      "kind": "observe",
+      "at": "2026-12-04T01:18:00.000Z",
+      "result": {
+        "run": "old-live",
+        "status": "applied",
+        "through": 3,
+        "added": [
+          {
+            "sequence": 3,
+            "reasons": [],
+            "missing": [],
+            "unexpected": []
+          }
+        ]
+      }
+    },
+    {
+      "position": 23,
+      "request": "clean-old-live",
+      "actor": "keeper",
+      "kind": "cleanup",
+      "at": "2026-12-04T01:19:00.000Z",
+      "result": {
+        "run": "old-live",
+        "status": "cleaned",
+        "exit": "ba370e27148a01e1199a5fb165b169065997e8ccef771c04765f144000a65255"
+      }
+    },
+    {
+      "position": 24,
+      "request": "close-old-live",
+      "actor": "review",
+      "kind": "close",
+      "at": "2026-12-04T01:20:00.000Z",
+      "result": {
+        "run": "old-live",
+        "status": "complete",
+        "artifacts": [
+          {
+            "bytes": 160,
+            "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "id": "summary"
+          }
+        ]
+      }
+    },
+    {
+      "position": 25,
+      "request": "start-new-pub",
+      "actor": "desk",
+      "kind": "start",
+      "at": "2026-12-04T01:30:00.000Z",
+      "result": {
+        "id": "new-pub",
+        "status": "running",
+        "proof": "cd266b5941058b0bda2a2f3d228b73ee97666bc3ffdf9f9049f6afa84da379f6"
+      }
+    },
+    {
+      "position": 26,
+      "request": "obs-new-pub-1",
+      "actor": "observer",
+      "kind": "observe",
+      "at": "2026-12-04T01:32:00.000Z",
+      "result": {
+        "run": "new-pub",
+        "status": "applied",
+        "through": 1,
+        "added": [
+          {
+            "sequence": 1,
+            "reasons": [],
+            "missing": [],
+            "unexpected": []
+          }
+        ]
+      }
+    },
+    {
+      "position": 27,
+      "request": "obs-new-pub-2",
+      "actor": "observer",
+      "kind": "observe",
+      "at": "2026-12-04T01:34:00.000Z",
+      "result": {
+        "run": "new-pub",
+        "status": "applied",
+        "through": 2,
+        "added": [
+          {
+            "sequence": 2,
+            "reasons": [],
+            "missing": [],
+            "unexpected": []
+          }
+        ]
+      }
+    },
+    {
+      "position": 28,
+      "request": "obs-new-pub-3",
+      "actor": "observer",
+      "kind": "observe",
+      "at": "2026-12-04T01:36:00.000Z",
+      "result": {
+        "run": "new-pub",
+        "status": "applied",
+        "through": 3,
+        "added": [
+          {
+            "sequence": 3,
+            "reasons": [],
+            "missing": [],
+            "unexpected": []
+          }
+        ]
+      }
+    },
+    {
+      "position": 29,
+      "request": "clean-new-pub",
+      "actor": "keeper-next",
+      "kind": "cleanup",
+      "at": "2026-12-04T01:37:00.000Z",
+      "result": {
+        "run": "new-pub",
+        "status": "cleaned",
+        "exit": "4f504d42ca6b23698873e8c9618b7f9b05fc86182434f5095ea4d7f73ec55f91"
+      }
+    },
+    {
+      "position": 30,
+      "request": "close-new-pub",
+      "actor": "review",
+      "kind": "close",
+      "at": "2026-12-04T01:38:00.000Z",
+      "result": {
+        "run": "new-pub",
+        "status": "complete",
+        "artifacts": [
+          {
+            "bytes": 176,
+            "digest": "2222222222222222222222222222222222222222222222222222222222222222",
+            "id": "summary"
+          }
+        ]
+      }
+    },
+    {
+      "position": 31,
+      "request": "publish-new-result",
+      "actor": "review",
+      "kind": "review-result",
+      "at": "2026-12-04T01:39:00.000Z",
+      "result": {
+        "id": "publish-new-result",
+        "run": "new-pub",
+        "status": "available"
+      }
+    }
+  ],
+  "final": {
+    "migration": {
+      "equivalences": [
+        {
+          "at": 1796346660000,
+          "by": "review-next",
+          "conditions": {
+            "erasable": true,
+            "hostClasses": [
+              "controlled"
+            ],
+            "inputs": [
+              {
+                "class": "public",
+                "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "id": "local"
+              }
+            ],
+            "resultClasses": [
+              "summary"
+            ]
+          },
+          "id": "eq-pub",
+          "newImage": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "note": "独立复核：公开只读输入、受控可擦除主机、summary 结果条件下两镜像等价，可继承原批准",
+          "oldImage": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "request": "eq-pub",
+          "scope": {
+            "projects": [
+              "studio"
+            ]
+          },
+          "until": 1796358000000
+        }
+      ],
+      "retirements": [
+        {
+          "affected": {
+            "started": [
+              "old-live",
+              "old-risk"
+            ],
+            "superseded": [
+              "old-wait-eq"
+            ],
+            "waiting": [
+              "old-wait-ctl"
+            ]
+          },
+          "at": 1796346780000,
+          "by": "keeper",
+          "image": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "reason": "维护员淘汰旧镜像版本；仅 eq-pub 列明条件内由新镜像承接",
+          "replacement": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "request": "retire-old"
+        }
+      ],
+      "credentials": [
+        {
+          "id": "new-pub",
+          "plan": "pub-plan",
+          "project": "studio",
+          "host": "large",
+          "image": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "proof": "cd266b5941058b0bda2a2f3d228b73ee97666bc3ffdf9f9049f6afa84da379f6",
+          "start": 1796347800000,
+          "end": 1796348700000,
+          "started": true,
+          "closed": {
+            "outcome": "complete",
+            "at": 1796348280000,
+            "exit": "4f504d42ca6b23698873e8c9618b7f9b05fc86182434f5095ea4d7f73ec55f91"
+          },
+          "cancelled": null,
+          "stopRequested": null,
+          "stopDetail": null,
+          "superseded": null,
+          "migration": {
+            "at": 1796346720000,
+            "by": "desk",
+            "equivalence": "eq-pub",
+            "from": "old-wait-eq",
+            "image": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "oldImage": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        {
+          "id": "old-wait-eq",
+          "plan": "pub-plan",
+          "project": "studio",
+          "host": "large",
+          "image": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "proof": "3da475dc02953731dc194986a8d899a56aefceee64ac6aacdc17fdc170eff52f",
+          "start": 1796347800000,
+          "end": 1796348700000,
+          "started": false,
+          "closed": null,
+          "cancelled": null,
+          "stopRequested": null,
+          "stopDetail": null,
+          "superseded": {
+            "at": 1796346720000,
+            "by": "desk",
+            "equivalence": "eq-pub",
+            "to": "new-pub"
+          },
+          "migration": null
+        }
+      ]
+    },
+    "runs": {
+      "new-pub": {
+        "plan": "pub-plan",
+        "host": "large",
+        "image": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "proof": "cd266b5941058b0bda2a2f3d228b73ee97666bc3ffdf9f9049f6afa84da379f6",
+        "started": true,
+        "stopRequested": null,
+        "stoppedBy": null,
+        "superseded": null,
+        "migration": {
+          "at": 1796346720000,
+          "by": "desk",
+          "equivalence": "eq-pub",
+          "from": "old-wait-eq",
+          "image": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "oldImage": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "cleanup": {
+          "by": "keeper-next",
+          "exit": "4f504d42ca6b23698873e8c9618b7f9b05fc86182434f5095ea4d7f73ec55f91"
+        },
+        "closed": {
+          "outcome": "complete",
+          "by": "review",
+          "exit": "4f504d42ca6b23698873e8c9618b7f9b05fc86182434f5095ea4d7f73ec55f91",
+          "artifacts": [
+            {
+              "bytes": 176,
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222",
+              "id": "summary"
+            }
+          ]
+        }
+      },
+      "old-live": {
+        "plan": "pub-plan",
+        "host": "small",
+        "image": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "proof": "fe274ef67f4f40f9c3c987ce5b54241335319d7d8175cd9b1b291ebaced46059",
+        "started": true,
+        "stopRequested": null,
+        "stoppedBy": null,
+        "superseded": null,
+        "migration": null,
+        "cleanup": {
+          "by": "keeper",
+          "exit": "ba370e27148a01e1199a5fb165b169065997e8ccef771c04765f144000a65255"
+        },
+        "closed": {
+          "outcome": "complete",
+          "by": "review",
+          "exit": "ba370e27148a01e1199a5fb165b169065997e8ccef771c04765f144000a65255",
+          "artifacts": [
+            {
+              "bytes": 160,
+              "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "id": "summary"
+            }
+          ]
+        }
+      },
+      "old-risk": {
+        "plan": "ctl-plan",
+        "host": "large",
+        "image": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "proof": "71e2469245742d5e8014101f5ff80d39add483f256274ca2e54927d9fba123eb",
+        "started": true,
+        "stopRequested": 1796346840000,
+        "stoppedBy": "review",
+        "superseded": null,
+        "migration": null,
+        "cleanup": {
+          "by": "keeper-next",
+          "exit": "3da267aca24270d9a0f78d49751eb29f2ee2bab076f1134b4a81713498d7e1ea"
+        },
+        "closed": {
+          "outcome": "stopped",
+          "by": "review",
+          "exit": "3da267aca24270d9a0f78d49751eb29f2ee2bab076f1134b4a81713498d7e1ea",
+          "artifacts": []
+        }
+      },
+      "old-wait-ctl": {
+        "plan": "ctl-plan",
+        "host": "large",
+        "image": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "proof": "6716b8001561dfda16cbf2a266cd93dbc2624e8b80bcd00aa76ecdae51b2e5eb",
+        "started": false,
+        "stopRequested": null,
+        "stoppedBy": null,
+        "superseded": null,
+        "migration": null,
+        "cleanup": null,
+        "closed": null
+      },
+      "old-wait-eq": {
+        "plan": "pub-plan",
+        "host": "large",
+        "image": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "proof": "3da475dc02953731dc194986a8d899a56aefceee64ac6aacdc17fdc170eff52f",
+        "started": false,
+        "stopRequested": null,
+        "stoppedBy": null,
+        "superseded": {
+          "at": 1796346720000,
+          "by": "desk",
+          "equivalence": "eq-pub",
+          "to": "new-pub"
+        },
+        "migration": null,
+        "cleanup": null,
+        "closed": null
+      }
+    },
+    "hostLarge": {
+      "totals": {
+        "cores": 0,
+        "memory": 0,
+        "scratch": 0
+      },
+      "rows": [
+        {
+          "id": "old-wait-ctl",
+          "project": "studio",
+          "status": "reserved",
+          "start": 1796349000000,
+          "end": 1796349900000
+        }
+      ]
+    },
+    "hostSmall": {
+      "totals": {
+        "cores": 0,
+        "memory": 0,
+        "scratch": 0
+      },
+      "rows": []
+    },
+    "newResult": {
+      "run": "new-pub",
+      "status": "available",
+      "items": [
+        {
+          "bytes": 176,
+          "digest": "2222222222222222222222222222222222222222222222222222222222222222",
+          "id": "summary"
+        }
+      ]
+    },
+    "audit": {
+      "through": 31,
+      "head": "f106eee268a12772a6f80462400ae670773cfb9c1f43b017d1c7ce293e22a922",
+      "status": "verified"
+    },
+    "invariant": {
+      "at": 1796348340000,
+      "head": "f106eee268a12772a6f80462400ae670773cfb9c1f43b017d1c7ce293e22a922",
+      "status": "consistent",
+      "runs": 5,
+      "cases": 0,
+      "issues": []
+    }
+  }
+}

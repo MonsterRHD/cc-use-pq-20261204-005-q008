@@ -8,7 +8,7 @@ export function within(wanted, maximum) {
 }
 
 function occupied(run, at) {
-  if (run.closed) return null;
+  if (run.closed || run.superseded) return null;
   if (run.started) return { from: run.started.at, until: Infinity };
   return run.end <= at || run.cancelled ? null : { from: run.start, until: run.end };
 }

@@ -15,6 +15,23 @@ function verifyRun(state, run, errors) {
   if (!own(state.roster.hosts, run.host) || hash(run.profile) !== run.proof) {
     fault(errors, run, 'profile', '工作区约束摘要或主机引用不同');
   }
+  if (run.migration) {
+    const eq = own(state.equivalences ?? {}, run.migration.equivalence);
+    if (!eq || eq.oldImage !== run.migration.oldImage || eq.newImage !== run.migration.image ||
+      run.profile.image !== run.migration.image || plan.manifest.image !== run.migration.oldImage) {
+      fault(errors, run, 'migration', '改发凭据与等价批准或原方案镜像摘要不符');
+    }
+  }
+  if (run.superseded) {
+    const target = own(state.runs, run.superseded.to);
+    if (!target || target.migration?.from !== run.id ||
+      target.migration?.equivalence !== run.superseded.equivalence) {
+      fault(errors, run, 'migration', '被替代凭据没有对应改发的新凭据');
+    }
+  }
+  if (run.stopDetail && run.stopRequested !== run.stopDetail.at) {
+    fault(errors, run, 'stop', '运行范围停止的时点记录不一致');
+  }
   for (let current = 1; current <= run.accepted; current++) {
     const observation = own(run.observations, current);
     if (!observation || observation.verdict === null) fault(errors, run, 'observation', '已裁决前缀缺记录 ' + current);

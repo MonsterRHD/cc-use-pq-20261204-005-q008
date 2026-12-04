@@ -1,6 +1,7 @@
 import { propose, decide, stopPlan } from '../admission/plans.mjs';
-import { cancelRun, reserve, startRun } from '../admission/runs.mjs';
+import { cancelRun, reserve, startRun, stopRun } from '../admission/runs.mjs';
 import { clearHost, restrictHost } from '../admission/hosts.mjs';
+import { approveEquivalence, reissueCredential, retireImage } from '../admission/migration.mjs';
 import { closeRun, cleanup, openCase, resolveCase } from '../observations/cleanup.mjs';
 import { observationFile } from '../observations/intake.mjs';
 import { observe } from '../observations/frames.mjs';
@@ -12,10 +13,14 @@ import { code, ensure, own, shape, time } from '../policy/values.mjs';
 const flows = {
   propose: (s, c, raw) => propose(s, c.request, c.actor, raw, c.now),
   reserve: (s, c, raw) => reserve(s, c.request, c.actor, raw, c.now),
+  'image-equivalence': (s, c, raw) => approveEquivalence(s, c.request, c.actor, raw, c.now),
+  'retire-image': (s, c, raw) => retireImage(s, c.request, c.actor, raw, c.now),
+  'reissue-image': (s, c, raw) => reissueCredential(s, c.request, c.actor, raw, c.now),
   'open-case': (s, c, raw) => openCase(s, c.request, c.actor, raw, c.now),
   'review-result': (s, c, raw) => reviewResult(s, c.request, c.actor, raw, c.now),
   ...Object.fromEntries(Object.entries({
-    decide, 'stop-plan': stopPlan, start: startRun, cancel: cancelRun, observe, 'observation-file': observationFile, cleanup, close: closeRun,
+    decide, 'stop-plan': stopPlan, start: startRun, cancel: cancelRun, 'stop-run': stopRun,
+    observe, 'observation-file': observationFile, cleanup, close: closeRun,
     'restrict-host': restrictHost, 'clear-host': clearHost, 'resolve-case': resolveCase,
     'stop-input': stopInput, 'release-input': releaseInput, 'withdraw-result': withdrawResult,
   }).map(([kind, handler]) => [kind, (s, c, raw) => handler(s, c.actor, raw, c.now)])),
@@ -30,7 +35,8 @@ export function transition(state, { actor, request, at, input }) {
     ensure(input.kind === 'init', 'initialize', '先经全站审计员登记名册');
     const roster = register(input.roster);
     const initial = { roster, now, plans: {}, runs: {}, cases: {}, frozenHosts: {},
-      clearanceReports: {}, inputStops: {}, restorations: {}, results: {} };
+      clearanceReports: {}, inputStops: {}, restorations: {}, results: {},
+      equivalences: {}, imageRetirements: {} };
     auditor(initial, actor);
     return { state: initial, result: { status: 'initialized', site: roster.site } };
   }

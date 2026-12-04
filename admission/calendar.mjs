@@ -8,7 +8,7 @@ function candidateTimes(state, project, host, earliest, latest) {
   const boundaries = new Set([earliest]);
   for (const run of Object.values(state.runs)) {
     if ((run.project === project || run.host === host) && !run.started && !run.closed && !run.cancelled &&
-      run.end >= earliest && run.end <= latest) boundaries.add(run.end);
+      !run.superseded && run.end >= earliest && run.end <= latest) boundaries.add(run.end);
   }
   return [...boundaries].sort((a, b) => a - b);
 }

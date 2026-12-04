@@ -14,12 +14,26 @@ function coreTimeline(state, run) {
   const events = [
     action('proposal', task.proposed, task.author, { proof: task.fingerprint }),
     action('approval', task.decision.at, task.decision.by, { until: task.decision.until, proof: task.fingerprint }),
-    action('reservation', run.created, run.operator, { proof: run.proof, host: run.host }),
+    action('reservation', run.created, run.operator, { proof: run.proof, host: run.host, image: run.profile.image }),
   ];
+  if (run.migration) {
+    events.push(action('credential_reissued', run.migration.at, run.migration.by, {
+      equivalence: run.migration.equivalence, from: run.migration.from,
+      oldImage: run.migration.oldImage, image: run.migration.image, proof: run.proof,
+    }));
+  }
+  if (run.superseded) {
+    events.push(action('credential_superseded', run.superseded.at, run.superseded.by, {
+      to: run.superseded.to, equivalence: run.superseded.equivalence,
+    }));
+  }
   if (run.started) events.push(action('start', run.started.at, run.started.by, { proof: run.proof }));
   if (run.cancelled) events.push(action('cancel', run.cancelled.at, null, { reason: run.cancelled.reason }));
   if (run.stopRequested !== null) {
-    events.push(action('stop_requested', run.stopRequested, null, { plan: run.plan }));
+    events.push(action('stop_requested', run.stopRequested, run.stopDetail?.by ?? null, {
+      plan: run.plan, scope: run.stopDetail ? 'run' : 'plan_or_scope',
+      reason: run.stopDetail?.note ?? null,
+    }));
   }
   if (run.cleanup) {
     events.push(action('cleanup', run.cleanup.received, run.cleanup.by, {

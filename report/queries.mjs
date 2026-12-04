@@ -1,4 +1,5 @@
 import { calendar } from '../admission/calendar.mjs';
+import { migrationReport } from '../admission/migration.mjs';
 import { trace } from './trace.mjs';
 import { cleanupQueue, utilization } from './summary.mjs';
 import { checkCapacity, occupancy } from '../admission/capacity.mjs';
@@ -14,6 +15,7 @@ import { code, compare, ensure, minute, number, own, shape, time } from '../poli
 function status(run, at) {
   if (run.closed) return run.closed.outcome;
   if (run.cancelled) return 'cancelled';
+  if (run.superseded) return 'superseded';
   if (!run.started) return run.end <= at ? 'expired' : 'reserved';
   if (run.cleanup) return 'awaiting_close';
   if (lastFrame(run)?.event === 'exit') return 'awaiting_cleanup';
@@ -27,7 +29,9 @@ function display(run, at) {
     id: run.id, plan: run.plan, project: run.project, host: run.host, start: run.start, end: run.end,
     status: status(run, at), through: run.accepted, highest: run.highest, missing: gaps(run),
     exceptions: deviations(run).length, case: run.case,
-    stopped: run.stopRequested, cleared: run.cleanup?.received ?? null,
+    stopped: run.stopRequested, stopDetail: run.stopDetail ?? null,
+    cleared: run.cleanup?.received ?? null,
+    migration: run.migration ?? null, superseded: run.superseded ?? null,
   };
 }
 
@@ -127,7 +131,8 @@ function preview(state, actor, raw, at) {
 }
 
 const queries = { plan, run, runs, host, observations, case: caseDetail,
-  'input-impact': inputReport, utilization, trace, calendar, "cleanup-queue": cleanupQueue, 'result': resultView, preview };
+  'input-impact': inputReport, utilization, trace, calendar, "cleanup-queue": cleanupQueue, 'result': resultView, preview,
+  migration: migrationReport };
 
 export function query(state, actor, raw, atText) {
   ensure(state, 'initialize', '资料库尚未登记');
